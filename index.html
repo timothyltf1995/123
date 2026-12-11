@@ -226,36 +226,41 @@
       border: 2px solid #FAF6F0;
     }
 
-    /* 牌面設計（翻開時顯示真實圖片與大字） */
+    /* 牌面設計（翻開時顯示本地圖片與大字） */
     .card-back {
       background-color: #FFFFFF;
       color: #2C221E;
       transform: rotateY(180deg);
-      padding: 10px;
+      padding: 12px;
       justify-content: space-between;
     }
 
     .card-img-wrapper {
       width: 100%;
-      height: 68%;
+      height: 70%;
       border-radius: 12px;
       overflow: hidden;
       border: 2px solid #D5C7B6;
-      background-color: #F4ECE1;
+      background-color: #FAF6F0;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 6px;
     }
 
     .card-img-wrapper img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      object-position: center;
       display: block;
+      margin: auto;
     }
 
     .card-label {
-      height: 28%;
+      height: 26%;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -373,43 +378,32 @@
   </div>
 
   <script>
-    // 懷舊點心資料庫（使用清晰真實食物相片，並附設後備高對比圖示確保離線或載入失敗時仍清晰可辨）
+    // 本地懷舊點心圖片設定（與 index.html 同一資料夾）
+    // 若您的圖檔是 .png 或 .webp，請將下方 .jpg 改為對應副檔名
     const DIM_SUM_ITEMS = [
       {
         id: 'har-gow',
         name: '蝦餃',
-        imgUrl: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=500&q=80',
+        imgUrl: './蝦餃.jpg',
         fallbackEmoji: '🥟'
-      },
-      {
-        id: 'pu-erh',
-        name: '普洱',
-        imgUrl: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=500&q=80',
-        fallbackEmoji: '🫖'
-      },
-      {
-        id: 'mandarin',
-        name: '柑橘',
-        imgUrl: 'https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=500&q=80',
-        fallbackEmoji: '🍊'
       },
       {
         id: 'mooncake',
         name: '月餅',
-        imgUrl: 'https://images.unsplash.com/photo-1631897642056-97a7abff6818?auto=format&fit=crop&w=500&q=80',
+        imgUrl: './月餅.jpg',
         fallbackEmoji: '🥮'
+      },
+      {
+        id: 'spring-roll',
+        name: '春卷',
+        imgUrl: './春卷.jpg',
+        fallbackEmoji: '🥢'
       },
       {
         id: 'pineapple-bun',
         name: '菠蘿包',
-        imgUrl: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=500&q=80',
+        imgUrl: './菠蘿包.jpg',
         fallbackEmoji: '🍞'
-      },
-      {
-        id: 'egg-tart',
-        name: '蛋撻',
-        imgUrl: 'https://images.unsplash.com/photo-1587241321921-91a834d6d191?auto=format&fit=crop&w=500&q=80',
-        fallbackEmoji: '🥧'
       }
     ];
 
@@ -473,13 +467,21 @@
       return arr;
     }
 
+    // 依指定對數選取點心（若對數超過 4 款，會依序循環補足 6 對）
+    function pickPairs(pairCount) {
+      const selected = [];
+      for (let i = 0; i < pairCount; i++) {
+        selected.push(DIM_SUM_ITEMS[i % DIM_SUM_ITEMS.length]);
+      }
+      return selected;
+    }
+
     // 初始化並建立牌面（預設全部翻開供長者記憶）
     function initBoard() {
       boardEl.innerHTML = '';
       boardEl.className = `board ${currentDifficulty}`;
 
-      // 選取對應數量的點心並複製成對
-      const selectedItems = DIM_SUM_ITEMS.slice(0, totalPairs);
+      const selectedItems = pickPairs(totalPairs);
       const pairedItems = [...selectedItems, ...selectedItems];
       cardsData = shuffleArray(pairedItems);
 
