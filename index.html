@@ -378,32 +378,56 @@
   </div>
 
   <script>
-    // 本地懷舊點心圖片設定（與 index.html 同一資料夾）
+    // 8 款懷舊點心設定（圖片位於「懷舊點心翻牌遊戲」資料夾內）
     // 若您的圖檔是 .png 或 .webp，請將下方 .jpg 改為對應副檔名
     const DIM_SUM_ITEMS = [
       {
         id: 'har-gow',
         name: '蝦餃',
-        imgUrl: './蝦餃.jpg',
+        imgUrl: './懷舊點心翻牌遊戲/蝦餃.jpg',
         fallbackEmoji: '🥟'
       },
       {
         id: 'mooncake',
         name: '月餅',
-        imgUrl: './月餅.jpg',
+        imgUrl: './懷舊點心翻牌遊戲/月餅.jpg',
         fallbackEmoji: '🥮'
       },
       {
         id: 'spring-roll',
         name: '春卷',
-        imgUrl: './春卷.jpg',
+        imgUrl: './懷舊點心翻牌遊戲/春卷.jpg',
         fallbackEmoji: '🥢'
       },
       {
         id: 'pineapple-bun',
         name: '菠蘿包',
-        imgUrl: './菠蘿包.jpg',
+        imgUrl: './懷舊點心翻牌遊戲/菠蘿包.jpg',
         fallbackEmoji: '🍞'
+      },
+      {
+        id: 'cheung-fun',
+        name: '腸粉',
+        imgUrl: './懷舊點心翻牌遊戲/腸粉.jpg',
+        fallbackEmoji: '🍜'
+      },
+      {
+        id: 'siu-mai',
+        name: '燒賣',
+        imgUrl: './懷舊點心翻牌遊戲/燒賣.jpg',
+        fallbackEmoji: '🥠'
+      },
+      {
+        id: 'lo-mai-gai',
+        name: '糯米雞',
+        imgUrl: './懷舊點心翻牌遊戲/糯米雞.jpg',
+        fallbackEmoji: '🍙'
+      },
+      {
+        id: 'ma-lai-go',
+        name: '馬拉糕',
+        imgUrl: './懷舊點心翻牌遊戲/馬拉糕.jpg',
+        fallbackEmoji: '🧁'
       }
     ];
 
@@ -467,13 +491,9 @@
       return arr;
     }
 
-    // 依指定對數選取點心（若對數超過 4 款，會依序循環補足 6 對）
-    function pickPairs(pairCount) {
-      const selected = [];
-      for (let i = 0; i < pairCount; i++) {
-        selected.push(DIM_SUM_ITEMS[i % DIM_SUM_ITEMS.length]);
-      }
-      return selected;
+    // 從 8 款點心中隨機抽出指定對數
+    function pickRandomPairs(pairCount) {
+      return shuffleArray(DIM_SUM_ITEMS).slice(0, pairCount);
     }
 
     // 初始化並建立牌面（預設全部翻開供長者記憶）
@@ -481,7 +501,7 @@
       boardEl.innerHTML = '';
       boardEl.className = `board ${currentDifficulty}`;
 
-      const selectedItems = pickPairs(totalPairs);
+      const selectedItems = pickRandomPairs(totalPairs);
       const pairedItems = [...selectedItems, ...selectedItems];
       cardsData = shuffleArray(pairedItems);
 
