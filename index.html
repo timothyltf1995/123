@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>長者認知訓練：懷舊點心翻牌配對遊戲</title>
+  <title>長者認知訓練：懷舊點心遊戲</title>
   <style>
-    /* 全局與長者友善高對比設定 */
     * {
       box-sizing: border-box;
       user-select: none;
@@ -28,7 +27,7 @@
 
     .container {
       width: 100%;
-      max-width: 960px;
+      max-width: 1000px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -37,25 +36,22 @@
     h1 {
       font-size: 36px;
       text-align: center;
-      margin: 10px 0 20px 0;
+      margin: 8px 0 22px 0;
       color: #2C221E;
       letter-spacing: 2px;
     }
 
-    /* 控制列與難度按鈕 */
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 20px;
-      margin-bottom: 20px;
-      width: 100%;
+    h2 {
+      font-size: 30px;
+      margin: 0 0 18px 0;
+      color: #2C221E;
+      text-align: center;
     }
 
     .btn {
-      min-height: 68px;
-      padding: 14px 32px;
-      font-size: 26px;
+      min-height: 64px;
+      padding: 12px 26px;
+      font-size: 25px;
       font-weight: bold;
       border-radius: 16px;
       border: 3px solid #2C221E;
@@ -71,34 +67,147 @@
       box-shadow: 0 1px 0 #2C221E;
     }
 
-    .btn.active {
-      background-color: #8B4513;
-      color: #FAF6F0;
-      border-color: #2C221E;
-    }
-
     .btn-primary {
       background-color: #1E6B38;
       color: #FFFFFF;
       border-color: #124222;
       box-shadow: 0 4px 0 #124222;
       font-size: 30px;
-      padding: 16px 48px;
+      padding: 14px 44px;
+      min-height: 68px;
     }
 
     .btn-primary:active {
       box-shadow: 0 1px 0 #124222;
     }
 
-    /* 提示與狀態訊息區 */
+    .btn-secondary {
+      background-color: #EFE6D8;
+      color: #2C221E;
+      min-height: 60px;
+      padding: 10px 22px;
+      font-size: 24px;
+    }
+
+    /* 首頁：兩大遊戲選項 */
+    .home-menu {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(240px, 1fr));
+      gap: 28px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .home-menu {
+        grid-template-columns: 1fr;
+      }
+      h1 {
+        font-size: 30px;
+      }
+      .btn {
+        font-size: 24px;
+      }
+    }
+
+    .game-choice-card {
+      background-color: #FFFFFF;
+      border: 4px solid #2C221E;
+      border-radius: 22px;
+      padding: 32px 24px;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #2C221E;
+      transition: transform 0.12s, background-color 0.2s;
+    }
+
+    .game-choice-card:hover {
+      background-color: #F7EFE3;
+    }
+
+    .game-choice-card:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #2C221E;
+    }
+
+    .game-choice-title {
+      font-size: 34px;
+      font-weight: bold;
+      color: #2C221E;
+    }
+
+    .game-choice-desc {
+      font-size: 24px;
+      color: #5C473D;
+      text-align: center;
+    }
+
+    /* 等級版面 */
+    .level-screen {
+      width: 100%;
+      background-color: #F3ECE0;
+      border: 3px solid #2C221E;
+      border-radius: 22px;
+      padding: 28px 24px;
+      text-align: center;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .level-btn {
+      min-height: 76px;
+      font-size: 28px;
+      font-weight: bold;
+      background-color: #FFFFFF;
+      color: #2C221E;
+      border: 3px solid #2C221E;
+      border-radius: 16px;
+      box-shadow: 0 4px 0 #2C221E;
+      cursor: pointer;
+      padding: 14px 18px;
+    }
+
+    .level-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #2C221E;
+    }
+
+    /* 頂部導覽列 */
+    .top-nav {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .nav-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* 提示橫幅 */
     .status-banner {
       width: 100%;
-      min-height: 80px;
+      min-height: 82px;
       background-color: #EFE6D8;
       border: 3px solid #2C221E;
       border-radius: 16px;
       padding: 16px 24px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       text-align: center;
       font-size: 28px;
       font-weight: bold;
@@ -114,61 +223,49 @@
       color: #124222;
     }
 
-    /* 遊戲資訊列（時間與次數） */
+    .status-banner.error {
+      background-color: #FDE2E1;
+      border-color: #9B2226;
+      color: #7A1417;
+    }
+
+    /* 數據列 */
     .stats-bar {
       display: flex;
+      flex-wrap: wrap;
       justify-content: center;
-      gap: 40px;
-      margin-bottom: 20px;
+      gap: 32px;
+      margin-bottom: 18px;
       font-size: 26px;
       font-weight: bold;
     }
 
     /* 開始按鈕容器 */
     .action-area {
-      margin-bottom: 24px;
-      min-height: 76px;
+      margin-bottom: 22px;
+      min-height: 74px;
       display: flex;
       justify-content: center;
       align-items: center;
+      gap: 16px;
     }
 
-    /* 卡牌網格 */
+    /* 翻牌網格 */
     .board {
       display: grid;
-      gap: 20px;
+      gap: 18px;
       width: 100%;
       justify-content: center;
-    }
-
-    /* 入門：3欄 x 2列 */
-    .board.easy {
-      grid-template-columns: repeat(3, minmax(160px, 260px));
-    }
-
-    /* 進階：4欄 x 3列 */
-    .board.hard {
       grid-template-columns: repeat(4, minmax(150px, 210px));
     }
 
-    /* 響應式調整（針對較窄平板或手機） */
     @media (max-width: 768px) {
-      .board.easy {
+      .board {
         grid-template-columns: repeat(2, 1fr);
-      }
-      .board.hard {
-        grid-template-columns: repeat(3, 1fr);
-      }
-      .btn {
-        font-size: 24px;
-        padding: 12px 20px;
-      }
-      h1 {
-        font-size: 30px;
       }
     }
 
-    /* 卡牌結構與翻轉動畫 */
+    /* 卡牌結構與翻轉 */
     .card {
       aspect-ratio: 3 / 4;
       perspective: 1000px;
@@ -203,7 +300,6 @@
       box-shadow: 0 6px 10px rgba(44, 34, 30, 0.15);
     }
 
-    /* 牌背設計（蓋上時） */
     .card-front {
       background-color: #8B4513;
       background-image: repeating-linear-gradient(
@@ -217,7 +313,7 @@
     }
 
     .card-front-text {
-      font-size: 36px;
+      font-size: 34px;
       font-weight: bold;
       background-color: #2C221E;
       color: #FAF6F0;
@@ -226,7 +322,6 @@
       border: 2px solid #FAF6F0;
     }
 
-    /* 牌面設計（翻開時顯示本地圖片與大字） */
     .card-back {
       background-color: #FFFFFF;
       color: #2C221E;
@@ -264,14 +359,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 30px;
+      font-size: 28px;
       font-weight: bold;
       color: #2C221E;
       text-align: center;
       width: 100%;
     }
 
-    /* 配對成功溫和高光效果 */
     .card.matched .card-back {
       background-color: #E8F8ED;
       border: 5px solid #1E6B38;
@@ -282,7 +376,58 @@
       color: #124222;
     }
 
-    /* 結算畫面遮罩 */
+    /* 點心記憶遊戲卡片：記憶階段置中，作答階段整齊排列 */
+    .memory-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .memory-tile {
+      width: 210px;
+      aspect-ratio: 3 / 4;
+      background-color: #FFFFFF;
+      border: 4px solid #2C221E;
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: 0 6px 10px rgba(44, 34, 30, 0.15);
+      transition: transform 0.12s, border-color 0.2s, background-color 0.2s;
+    }
+
+    @media (max-width: 600px) {
+      .memory-tile {
+        width: calc(50% - 14px);
+      }
+    }
+
+    .memory-tile.preview-only {
+      cursor: default;
+    }
+
+    .memory-tile:not(.preview-only):active {
+      transform: scale(0.97);
+    }
+
+    .memory-tile.picked {
+      background-color: #E8F8ED;
+      border: 5px solid #1E6B38;
+      box-shadow: 0 0 18px rgba(30, 107, 56, 0.45);
+    }
+
+    .memory-tile.wrong {
+      background-color: #FDE2E1;
+      border: 5px solid #9B2226;
+    }
+
+    /* 結算彈窗 */
     .modal-overlay {
       position: fixed;
       top: 0;
@@ -306,7 +451,7 @@
       border: 5px solid #2C221E;
       border-radius: 24px;
       padding: 40px 32px;
-      max-width: 600px;
+      max-width: 620px;
       width: 100%;
       text-align: center;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
@@ -337,101 +482,123 @@
 <body>
 
   <div class="container">
-    <h1>懷舊點心翻牌配對</h1>
+    <h1 id="main-title">長者認知訓練：懷舊點心遊戲</h1>
 
-    <!-- 難度切換按鈕 -->
-    <div class="controls">
-      <button id="btn-easy" class="btn active" onclick="setDifficulty('easy')">入門（6張牌／3對）</button>
-      <button id="btn-hard" class="btn" onclick="setDifficulty('hard')">進階（12張牌／6對）</button>
+    <!-- ==================== 首頁：遊戲選擇 ==================== -->
+    <div id="home-screen" class="home-menu">
+      <button class="game-choice-card" onclick="openLevelScreen('flip')">
+        <div class="game-choice-title">懷舊點心配對</div>
+        <div class="game-choice-desc">選擇等級後翻牌配對相同點心</div>
+      </button>
+
+      <button class="game-choice-card" onclick="openLevelScreen('memory')">
+        <div class="game-choice-title">點心記憶</div>
+        <div class="game-choice-desc">選擇等級後記住點心並點選出來</div>
+      </button>
     </div>
 
-    <!-- 遊戲數據 -->
-    <div class="stats-bar">
-      <div>時間：<span id="timer-display">0 秒</span></div>
-      <div>翻牌次數：<span id="moves-display">0 次</span></div>
+    <!-- ==================== 等級版面 ==================== -->
+    <div id="level-screen" class="level-screen" style="display: none;">
+      <h2 id="level-screen-title">等級</h2>
+      <div id="level-buttons-container" class="level-grid"></div>
+      <button class="btn btn-secondary" onclick="goHome()">返回主選單</button>
     </div>
 
-    <!-- 提示橫幅 -->
-    <div id="status-banner" class="status-banner">
-      請先記住所有點心的位置，準備好就按「開始」制！
+    <!-- ==================== 遊戲一：懷舊點心配對 ==================== -->
+    <div id="flip-game-play" style="width: 100%; display: none;">
+      <div class="top-nav">
+        <div class="nav-left">
+          <button class="btn btn-secondary" onclick="openLevelScreen('flip')">返回等級</button>
+          <button class="btn btn-secondary" onclick="goHome()">返回主選單</button>
+        </div>
+        <div><strong id="flip-level-badge">等級 1</strong></div>
+      </div>
+
+      <div class="stats-bar">
+        <div>時間：<span id="flip-timer">0 秒</span></div>
+        <div>翻牌次數：<span id="flip-moves">0 次</span></div>
+        <div>配對進度：<span id="flip-progress">0 / 2 對</span></div>
+      </div>
+
+      <div id="flip-banner" class="status-banner">
+        請先記住所有點心的位置，準備好就按「開始」掣！
+      </div>
+
+      <div class="action-area">
+        <button id="flip-start-btn" class="btn btn-primary" onclick="startFlipGame()">開始</button>
+      </div>
+
+      <div id="flip-board" class="board"></div>
     </div>
 
-    <!-- 開始制區域 -->
-    <div class="action-area">
-      <button id="btn-start" class="btn btn-primary" onclick="startGame()">開始</button>
-    </div>
+    <!-- ==================== 遊戲二：點心記憶 ==================== -->
+    <div id="memory-game-play" style="width: 100%; display: none;">
+      <div class="top-nav">
+        <div class="nav-left">
+          <button class="btn btn-secondary" onclick="openLevelScreen('memory')">返回等級</button>
+          <button class="btn btn-secondary" onclick="goHome()">返回主選單</button>
+        </div>
+        <div><strong id="mem-level-badge">等級 1</strong></div>
+      </div>
 
-    <!-- 卡牌遊戲區 -->
-    <div id="game-board" class="board easy"></div>
+      <div class="stats-bar">
+        <div>目前等級：<span id="mem-level-label">等級 1</span></div>
+        <div>連續答對：<span id="mem-streak-label">0 / 5 題</span></div>
+      </div>
+
+      <div id="mem-banner" class="status-banner">
+        請記住畫面上的點心，準備好就按「開始」掣！
+      </div>
+
+      <div class="action-area">
+        <button id="mem-start-btn" class="btn btn-primary" onclick="startMemoryRecall()">開始</button>
+      </div>
+
+      <div id="mem-grid" class="memory-grid"></div>
+    </div>
   </div>
 
-  <!-- 完成結算彈窗 -->
+  <!-- 結算彈窗 -->
   <div id="result-modal" class="modal-overlay">
     <div class="modal-box">
-      <div class="modal-title">好叻呀！全部配對完成！</div>
-      <div class="modal-stats">
-        <p>完成時間：<span id="final-time">0 秒</span></p>
-        <p>翻牌次數：<span id="final-moves">0 次</span></p>
-      </div>
-      <button class="btn btn-primary" onclick="resetGame()">再玩一次</button>
+      <div id="modal-title" class="modal-title">好叻呀！全部配對完成！</div>
+      <div id="modal-stats" class="modal-stats"></div>
+      <button id="modal-again-btn" class="btn btn-primary" onclick="handleModalAgain()">再玩一次</button>
     </div>
   </div>
 
   <script>
-    // 8 款懷舊點心設定（圖片位於「懷舊點心翻牌遊戲」資料夾內）
-    // 若您的圖檔是 .png 或 .webp，請將下方 .jpg 改為對應副檔名
+    // 懷舊點心圖庫（使用您附上的點心圖片檔名；若圖檔與 index.html 同資料夾，可將 ./懷舊點心翻牌遊戲/ 改為 ./）
     const DIM_SUM_ITEMS = [
-      {
-        id: 'har-gow',
-        name: '蝦餃',
-        imgUrl: './懷舊點心翻牌遊戲/蝦餃.jpg',
-        fallbackEmoji: '🥟'
-      },
-      {
-        id: 'mooncake',
-        name: '月餅',
-        imgUrl: './懷舊點心翻牌遊戲/月餅.jpg',
-        fallbackEmoji: '🥮'
-      },
-      {
-        id: 'spring-roll',
-        name: '春卷',
-        imgUrl: './懷舊點心翻牌遊戲/春卷.jpg',
-        fallbackEmoji: '🥢'
-      },
-      {
-        id: 'pineapple-bun',
-        name: '菠蘿包',
-        imgUrl: './懷舊點心翻牌遊戲/菠蘿包.jpg',
-        fallbackEmoji: '🍞'
-      },
-      {
-        id: 'cheung-fun',
-        name: '腸粉',
-        imgUrl: './懷舊點心翻牌遊戲/腸粉.jpg',
-        fallbackEmoji: '🍜'
-      },
-      {
-        id: 'siu-mai',
-        name: '燒賣',
-        imgUrl: './懷舊點心翻牌遊戲/燒賣.jpg',
-        fallbackEmoji: '🥠'
-      },
-      {
-        id: 'lo-mai-gai',
-        name: '糯米雞',
-        imgUrl: './懷舊點心翻牌遊戲/糯米雞.jpg',
-        fallbackEmoji: '🍙'
-      },
-      {
-        id: 'ma-lai-go',
-        name: '馬拉糕',
-        imgUrl: './懷舊點心翻牌遊戲/馬拉糕.jpg',
-        fallbackEmoji: '🧁'
-      }
+      { id: 'char-siu-bao', name: '叉燒包', imgUrl: './懷舊點心翻牌遊戲/叉燒包.jpg', fallbackEmoji: '🥟' },
+      { id: 'mooncake', name: '月餅', imgUrl: './懷舊點心翻牌遊戲/月餅.jpg', fallbackEmoji: '🥮' },
+      { id: 'spring-roll', name: '春卷', imgUrl: './懷舊點心翻牌遊戲/春卷.jpg', fallbackEmoji: '🥢' },
+      { id: 'ma-lai-go', name: '馬拉糕', imgUrl: './懷舊點心翻牌遊戲/馬拉糕.jpg', fallbackEmoji: '🧁' },
+      { id: 'pineapple-bun', name: '菠蘿包', imgUrl: './懷舊點心翻牌遊戲/菠蘿包.jpg', fallbackEmoji: '🍞' },
+      { id: 'cheung-fun', name: '腸粉', imgUrl: './懷舊點心翻牌遊戲/腸粉.jpg', fallbackEmoji: '🍜' },
+      { id: 'har-gow', name: '蝦餃', imgUrl: './懷舊點心翻牌遊戲/蝦餃.jpg', fallbackEmoji: '🥟' },
+      { id: 'siu-mai', name: '燒賣', imgUrl: './懷舊點心翻牌遊戲/燒賣.jpg', fallbackEmoji: '🥠' },
+      { id: 'lo-mai-gai', name: '糯米雞', imgUrl: './懷舊點心翻牌遊戲/糯米雞.jpg', fallbackEmoji: '🍙' }
     ];
 
-    // 鼓勵語句庫
+    // 翻牌配對等級（等級 1 至 5：2 對至 6 對）
+    const FLIP_LEVELS = {
+      1: { label: '等級 1', pairs: 2 },
+      2: { label: '等級 2', pairs: 3 },
+      3: { label: '等級 3', pairs: 4 },
+      4: { label: '等級 4', pairs: 5 },
+      5: { label: '等級 5', pairs: 6 }
+    };
+
+    // 點心記憶等級（等級 1 至 5：記 1～5 張，選 3、4、5、6、8 張）
+    const MEMORY_LEVELS = {
+      1: { label: '等級 1', memorizeCount: 1, optionCount: 3 },
+      2: { label: '等級 2', memorizeCount: 2, optionCount: 4 },
+      3: { label: '等級 3', memorizeCount: 3, optionCount: 5 },
+      4: { label: '等級 4', memorizeCount: 4, optionCount: 6 },
+      5: { label: '等級 5', memorizeCount: 5, optionCount: 8 }
+    };
+
     const ENCOURAGEMENTS = [
       '好嘢！配對成功！',
       '真係好記性！配對成功！',
@@ -439,77 +606,157 @@
       '做得好！繼續加油！'
     ];
 
-    // 遊戲狀態變數
-    let currentDifficulty = 'easy'; // 'easy' (3對) 或 'hard' (6對)
-    let gameState = 'preview';      // 'preview' (記憶階段), 'playing' (遊玩中), 'ended' (已結束)
-    let cardsData = [];
-    let flippedCards = [];
-    let matchedPairs = 0;
-    let totalPairs = 3;
-    let movesCount = 0;
-    let secondsElapsed = 0;
-    let timerInterval = null;
-    let isBoardLocked = false;
+    let currentGame = null; // 'flip' | 'memory'
 
-    // DOM 元素
-    const boardEl = document.getElementById('game-board');
-    const statusBannerEl = document.getElementById('status-banner');
-    const timerDisplayEl = document.getElementById('timer-display');
-    const movesDisplayEl = document.getElementById('moves-display');
-    const btnStartEl = document.getElementById('btn-start');
-    const btnEasyEl = document.getElementById('btn-easy');
-    const btnHardEl = document.getElementById('btn-hard');
-    const resultModalEl = document.getElementById('result-modal');
-    const finalTimeEl = document.getElementById('final-time');
-    const finalMovesEl = document.getElementById('final-moves');
-
-    // 切換難度
-    function setDifficulty(level) {
-      if (currentDifficulty === level && gameState === 'preview') return;
-      currentDifficulty = level;
-
-      if (level === 'easy') {
-        btnEasyEl.classList.add('active');
-        btnHardEl.classList.remove('active');
-        totalPairs = 3;
-      } else {
-        btnHardEl.classList.add('active');
-        btnEasyEl.classList.remove('active');
-        totalPairs = 6;
-      }
-
-      resetGame();
-    }
-
-    // 洗牌演算法
-    function shuffleArray(array) {
-      const arr = [...array];
-      for (let i = arr.length - 1; i > 0; i--) {
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
+        [copy[i], copy[j]] = [copy[j], copy[i]];
       }
-      return arr;
+      return copy;
     }
 
-    // 從 8 款點心中隨機抽出指定對數
-    function pickRandomPairs(pairCount) {
-      return shuffleArray(DIM_SUM_ITEMS).slice(0, pairCount);
+    function createDimSumImageHtml(item) {
+      return `
+        <div class="card-img-wrapper">
+          <img src="${item.imgUrl}" alt="${item.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <span style="display:none; font-size: 72px;">${item.fallbackEmoji}</span>
+        </div>
+        <div class="card-label">${item.name}</div>
+      `;
     }
 
-    // 初始化並建立牌面（預設全部翻開供長者記憶）
-    function initBoard() {
-      boardEl.innerHTML = '';
-      boardEl.className = `board ${currentDifficulty}`;
+    // ==================== 畫面切換：首頁 -> 等級版面 -> 遊戲版面 ====================
+    function hideAllScreens() {
+      document.getElementById('home-screen').style.display = 'none';
+      document.getElementById('level-screen').style.display = 'none';
+      document.getElementById('flip-game-play').style.display = 'none';
+      document.getElementById('memory-game-play').style.display = 'none';
+    }
 
-      const selectedItems = pickRandomPairs(totalPairs);
-      const pairedItems = [...selectedItems, ...selectedItems];
-      cardsData = shuffleArray(pairedItems);
+    function goHome() {
+      stopFlipTimer();
+      closeModal();
+      currentGame = null;
+      document.getElementById('main-title').textContent = '長者認知訓練：懷舊點心遊戲';
+      hideAllScreens();
+      document.getElementById('home-screen').style.display = 'grid';
+    }
 
-      cardsData.forEach((item, index) => {
+    function openLevelScreen(gameType) {
+      stopFlipTimer();
+      closeModal();
+      currentGame = gameType;
+      hideAllScreens();
+
+      const levelScreen = document.getElementById('level-screen');
+      const levelTitle = document.getElementById('level-screen-title');
+      const container = document.getElementById('level-buttons-container');
+      container.innerHTML = '';
+
+      if (gameType === 'flip') {
+        document.getElementById('main-title').textContent = '懷舊點心配對';
+        levelTitle.textContent = '等級（請選擇等級開始）';
+        Object.keys(FLIP_LEVELS).forEach(lvKey => {
+          const lv = Number(lvKey);
+          const cfg = FLIP_LEVELS[lv];
+          const btn = document.createElement('button');
+          btn.className = 'level-btn';
+          btn.textContent = `${cfg.label}（${cfg.pairs} 對）`;
+          btn.onclick = () => enterFlipGame(lv);
+          container.appendChild(btn);
+        });
+      } else {
+        document.getElementById('main-title').textContent = '點心記憶';
+        levelTitle.textContent = '等級（請選擇等級開始）';
+        Object.keys(MEMORY_LEVELS).forEach(lvKey => {
+          const lv = Number(lvKey);
+          const cfg = MEMORY_LEVELS[lv];
+          const btn = document.createElement('button');
+          btn.className = 'level-btn';
+          btn.textContent = `${cfg.label}（記 ${cfg.memorizeCount} 張／選 ${cfg.optionCount} 張）`;
+          btn.onclick = () => enterMemoryGame(lv);
+          container.appendChild(btn);
+        });
+      }
+
+      levelScreen.style.display = 'block';
+    }
+
+    // ==================== 遊戲一：懷舊點心配對 ====================
+    let currentFlipLevel = 1;
+    let selectedPairCount = 2;
+    let flipState = 'preview'; // 'preview' | 'playing' | 'ended'
+    let flipCards = [];
+    let matchedPairs = 0;
+    let flipMoves = 0;
+    let flipSeconds = 0;
+    let flipTimerId = null;
+    let flipLocked = false;
+
+    function enterFlipGame(lv) {
+      currentFlipLevel = lv;
+      selectedPairCount = FLIP_LEVELS[lv].pairs;
+      hideAllScreens();
+      document.getElementById('flip-level-badge').textContent = FLIP_LEVELS[lv].label;
+      document.getElementById('flip-game-play').style.display = 'block';
+      resetFlipGame();
+    }
+
+    function stopFlipTimer() {
+      if (flipTimerId) {
+        clearInterval(flipTimerId);
+        flipTimerId = null;
+      }
+    }
+
+    function startFlipTimer() {
+      stopFlipTimer();
+      flipTimerId = setInterval(() => {
+        flipSeconds++;
+        document.getElementById('flip-timer').textContent = formatDuration(flipSeconds);
+      }, 1000);
+    }
+
+    function formatDuration(sec) {
+      if (sec < 60) return `${sec} 秒`;
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m} 分 ${s} 秒`;
+    }
+
+    function setFlipBanner(text, type) {
+      const banner = document.getElementById('flip-banner');
+      banner.textContent = text;
+      banner.className = 'status-banner' + (type ? ` ${type}` : '');
+    }
+
+    function resetFlipGame() {
+      stopFlipTimer();
+      flipState = 'preview';
+      flipCards = [];
+      matchedPairs = 0;
+      flipMoves = 0;
+      flipSeconds = 0;
+      flipLocked = false;
+
+      document.getElementById('flip-timer').textContent = '0 秒';
+      document.getElementById('flip-moves').textContent = '0 次';
+      document.getElementById('flip-progress').textContent = `0 / ${selectedPairCount} 對`;
+      document.getElementById('flip-start-btn').style.display = 'inline-block';
+      setFlipBanner('請先記住所有點心的位置，準備好就按「開始」掣！', '');
+
+      const board = document.getElementById('flip-board');
+      board.innerHTML = '';
+
+      const chosenItems = shuffleArray(DIM_SUM_ITEMS).slice(0, selectedPairCount);
+      const deck = shuffleArray([...chosenItems, ...chosenItems]);
+
+      deck.forEach((item, idx) => {
         const card = document.createElement('div');
-        // 一開始預設加上 'flipped' 類別，讓長者看清楚所有圖片
         card.className = 'card flipped';
-        card.dataset.index = index;
+        card.dataset.index = idx;
         card.dataset.id = item.id;
 
         card.innerHTML = `
@@ -518,162 +765,249 @@
               <div class="card-front-text">點心</div>
             </div>
             <div class="card-back">
-              <div class="card-img-wrapper">
-                <img src="${item.imgUrl}" alt="${item.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                <span style="display:none; font-size: 72px;">${item.fallbackEmoji}</span>
-              </div>
-              <div class="card-label">${item.name}</div>
+              ${createDimSumImageHtml(item)}
             </div>
           </div>
         `;
 
-        card.addEventListener('click', () => handleCardClick(card));
-        boardEl.appendChild(card);
+        card.addEventListener('click', () => handleFlipCardClick(card));
+        board.appendChild(card);
       });
     }
 
-    // 重設遊戲回到記憶階段
-    function resetGame() {
-      stopTimer();
-      gameState = 'preview';
-      flippedCards = [];
-      matchedPairs = 0;
-      movesCount = 0;
-      secondsElapsed = 0;
-      isBoardLocked = false;
+    function startFlipGame() {
+      if (flipState !== 'preview') return;
+      flipState = 'playing';
+      document.getElementById('flip-start-btn').style.display = 'none';
+      setFlipBanner('請揀選兩張相同的點心牌！', '');
 
-      timerDisplayEl.textContent = '0 秒';
-      movesDisplayEl.textContent = '0 次';
-      resultModalEl.classList.remove('show');
-
-      btnStartEl.style.display = 'inline-block';
-      updateBanner('請先記住所有點心的位置，準備好就按「開始」制！', false);
-
-      initBoard();
-    }
-
-    // 按下「開始」制：蓋上所有卡牌並開始計時
-    function startGame() {
-      if (gameState !== 'preview') return;
-
-      gameState = 'playing';
-      btnStartEl.style.display = 'none';
-      updateBanner('請揀選兩張相同的點心牌！', false);
-
-      // 將所有牌蓋回去
-      const allCards = document.querySelectorAll('.card');
-      allCards.forEach(card => {
+      document.querySelectorAll('#flip-board .card').forEach(card => {
         card.classList.remove('flipped');
       });
 
-      startTimer();
+      startFlipTimer();
     }
 
-    // 處理點擊卡牌
-    function handleCardClick(card) {
-      // 必須在遊玩中、畫面未鎖定、且該牌尚未翻開或配對
-      if (gameState !== 'playing') return;
-      if (isBoardLocked) return;
+    function handleFlipCardClick(card) {
+      if (flipState !== 'playing' || flipLocked) return;
       if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
 
-      // 翻開卡牌
       card.classList.add('flipped');
-      flippedCards.push(card);
+      flipCards.push(card);
 
-      // 翻開兩張牌後進行比對
-      if (flippedCards.length === 2) {
-        movesCount++;
-        movesDisplayEl.textContent = `${movesCount} 次`;
-        checkForMatch();
+      if (flipCards.length === 2) {
+        flipMoves++;
+        document.getElementById('flip-moves').textContent = `${flipMoves} 次`;
+        checkFlipMatch();
       }
     }
 
-    // 檢查兩張牌是否相同
-    function checkForMatch() {
-      const [card1, card2] = flippedCards;
-      const isMatch = card1.dataset.id === card2.dataset.id;
-
-      if (isMatch) {
-        // 配對成功
-        card1.classList.add('matched');
-        card2.classList.add('matched');
-        flippedCards = [];
+    function checkFlipMatch() {
+      const [c1, c2] = flipCards;
+      if (c1.dataset.id === c2.dataset.id) {
+        c1.classList.add('matched');
+        c2.classList.add('matched');
+        flipCards = [];
         matchedPairs++;
+        document.getElementById('flip-progress').textContent = `${matchedPairs} / ${selectedPairCount} 對`;
 
-        const randomMsg = ENCOURAGEMENTS[Math.floor(Math.random() * ENCOURAGEMENTS.length)];
-        updateBanner(randomMsg, true);
+        const msg = ENCOURAGEMENTS[Math.floor(Math.random() * ENCOURAGEMENTS.length)];
+        setFlipBanner(msg, 'success');
 
-        // 檢查是否全部完成
-        if (matchedPairs === totalPairs) {
-          endGame();
+        if (matchedPairs === selectedPairCount) {
+          flipState = 'ended';
+          stopFlipTimer();
+          setTimeout(() => {
+            showModal(
+              '好叻呀！全部配對完成！',
+              `<p>${FLIP_LEVELS[currentFlipLevel].label}（${selectedPairCount} 對）</p>
+               <p>完成時間：${formatDuration(flipSeconds)}</p>
+               <p>翻牌次數：${flipMoves} 次</p>`
+            );
+          }, 600);
         }
       } else {
-        // 配對不相同：鎖定畫面並停留 3 秒再蓋回去
-        isBoardLocked = true;
-        updateBanner('唔係同一款點心，記住佢哋嘅位置呀！', false);
+        flipLocked = true;
+        setFlipBanner('唔係同一款點心，記住佢哋嘅位置呀！', 'error');
 
         setTimeout(() => {
-          card1.classList.remove('flipped');
-          card2.classList.remove('flipped');
-          flippedCards = [];
-          isBoardLocked = false;
-          if (gameState === 'playing') {
-            updateBanner('請繼續揀選兩張相同的點心牌！', false);
+          c1.classList.remove('flipped');
+          c2.classList.remove('flipped');
+          flipCards = [];
+          flipLocked = false;
+          if (flipState === 'playing') {
+            setFlipBanner('請繼續揀選兩張相同的點心牌！', '');
           }
         }, 3000);
       }
     }
 
-    // 更新上方提示橫幅
-    function updateBanner(message, isSuccess) {
-      statusBannerEl.textContent = message;
-      if (isSuccess) {
-        statusBannerEl.classList.add('success');
+    // ==================== 遊戲二：點心記憶 ====================
+    let currentMemoryLevel = 1;
+    let memoryPhase = 'memorize'; // 'memorize' | 'recall' | 'round-done'
+    let consecutiveCorrect = 0;
+    let targetMemoryItems = [];
+    let foundTargetIds = new Set();
+    let memoryInputLocked = false;
+
+    function enterMemoryGame(lv) {
+      currentMemoryLevel = lv;
+      consecutiveCorrect = 0;
+      hideAllScreens();
+      document.getElementById('mem-level-badge').textContent = MEMORY_LEVELS[lv].label;
+      document.getElementById('memory-game-play').style.display = 'block';
+      resetMemoryRound(true);
+    }
+
+    function setMemoryBanner(text, type) {
+      const banner = document.getElementById('mem-banner');
+      banner.textContent = text;
+      banner.className = 'status-banner' + (type ? ` ${type}` : '');
+    }
+
+    function updateMemoryStats() {
+      document.getElementById('mem-level-label').textContent = `等級 ${currentMemoryLevel}`;
+      document.getElementById('mem-streak-label').textContent = `${consecutiveCorrect} / 5 題`;
+    }
+
+    function resetMemoryRound(resetStreak) {
+      if (resetStreak) {
+        consecutiveCorrect = 0;
+      }
+      memoryPhase = 'memorize';
+      foundTargetIds = new Set();
+      memoryInputLocked = false;
+      updateMemoryStats();
+
+      const cfg = MEMORY_LEVELS[currentMemoryLevel];
+      targetMemoryItems = shuffleArray(DIM_SUM_ITEMS).slice(0, cfg.memorizeCount);
+
+      document.getElementById('mem-start-btn').style.display = 'inline-block';
+      setMemoryBanner(
+        `等級 ${currentMemoryLevel}：請記住置中顯示嘅 ${cfg.memorizeCount} 張點心圖片，準備好就按「開始」掣！`,
+        ''
+      );
+
+      const grid = document.getElementById('mem-grid');
+      grid.innerHTML = '';
+
+      targetMemoryItems.forEach(item => {
+        const tile = document.createElement('div');
+        tile.className = 'memory-tile preview-only';
+        tile.innerHTML = createDimSumImageHtml(item);
+        grid.appendChild(tile);
+      });
+    }
+
+    function startMemoryRecall() {
+      if (memoryPhase !== 'memorize') return;
+      memoryPhase = 'recall';
+      foundTargetIds = new Set();
+      memoryInputLocked = false;
+
+      document.getElementById('mem-start-btn').style.display = 'none';
+
+      const cfg = MEMORY_LEVELS[currentMemoryLevel];
+      const targetIds = new Set(targetMemoryItems.map(i => i.id));
+      const distractors = shuffleArray(
+        DIM_SUM_ITEMS.filter(i => !targetIds.has(i.id))
+      ).slice(0, cfg.optionCount - cfg.memorizeCount);
+
+      const options = shuffleArray([...targetMemoryItems, ...distractors]);
+
+      setMemoryBanner(
+        `請點出剛才記下嘅 ${cfg.memorizeCount} 張點心圖片！`,
+        ''
+      );
+
+      const grid = document.getElementById('mem-grid');
+      grid.innerHTML = '';
+
+      options.forEach(item => {
+        const tile = document.createElement('div');
+        tile.className = 'memory-tile';
+        tile.dataset.id = item.id;
+        tile.innerHTML = createDimSumImageHtml(item);
+        tile.addEventListener('click', () => handleMemoryOptionClick(tile, item));
+        grid.appendChild(tile);
+      });
+    }
+
+    function handleMemoryOptionClick(tile, item) {
+      if (memoryPhase !== 'recall' || memoryInputLocked) return;
+      if (foundTargetIds.has(item.id)) return;
+
+      const isTarget = targetMemoryItems.some(t => t.id === item.id);
+
+      if (isTarget) {
+        foundTargetIds.add(item.id);
+        tile.classList.add('picked');
+
+        if (foundTargetIds.size === targetMemoryItems.length) {
+          memoryInputLocked = true;
+          memoryPhase = 'round-done';
+          consecutiveCorrect++;
+          updateMemoryStats();
+          setMemoryBanner('答對了！', 'success');
+
+          if (consecutiveCorrect >= 5) {
+            setTimeout(() => {
+              showModal(
+                '好叻呀你！',
+                `<p>你已喺「等級 ${currentMemoryLevel}」連續完成 5 題！</p>`
+              );
+            }, 600);
+          } else {
+            setTimeout(() => {
+              resetMemoryRound(false);
+            }, 1300);
+          }
+        } else {
+          setMemoryBanner(
+            `答對了！仲要搵多 ${targetMemoryItems.length - foundTargetIds.size} 張記下嘅點心。`,
+            'success'
+          );
+        }
       } else {
-        statusBannerEl.classList.remove('success');
+        memoryInputLocked = true;
+        consecutiveCorrect = 0;
+        updateMemoryStats();
+        tile.classList.add('wrong');
+        setMemoryBanner('再試一次', 'error');
+
+        setTimeout(() => {
+          tile.classList.remove('wrong');
+          memoryInputLocked = false;
+          if (memoryPhase === 'recall') {
+            setMemoryBanner('再試一次！請點出剛才記下嘅點心圖片。', '');
+          }
+        }, 1200);
       }
     }
 
-    // 計時器控制
-    function startTimer() {
-      stopTimer();
-      timerInterval = setInterval(() => {
-        secondsElapsed++;
-        timerDisplayEl.textContent = formatTime(secondsElapsed);
-      }, 1000);
+    // ==================== 結算彈窗 ====================
+    function showModal(title, statsHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-stats').innerHTML = statsHtml;
+      document.getElementById('result-modal').classList.add('show');
     }
 
-    function stopTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
+    function closeModal() {
+      document.getElementById('result-modal').classList.remove('show');
+    }
+
+    function handleModalAgain() {
+      closeModal();
+      if (currentGame === 'flip') {
+        resetFlipGame();
+      } else if (currentGame === 'memory') {
+        resetMemoryRound(true);
       }
     }
 
-    function formatTime(totalSeconds) {
-      if (totalSeconds < 60) {
-        return `${totalSeconds} 秒`;
-      }
-      const mins = Math.floor(totalSeconds / 60);
-      const secs = totalSeconds % 60;
-      return `${mins} 分 ${secs} 秒`;
-    }
-
-    // 遊戲結束顯示結算
-    function endGame() {
-      gameState = 'ended';
-      stopTimer();
-
-      setTimeout(() => {
-        finalTimeEl.textContent = formatTime(secondsElapsed);
-        finalMovesEl.textContent = `${movesCount} 次`;
-        resultModalEl.classList.add('show');
-      }, 600);
-    }
-
-    // 網頁載入時初始化
+    // 初始化先顯示首頁
     window.addEventListener('DOMContentLoaded', () => {
-      resetGame();
+      goHome();
     });
   </script>
 </body>
