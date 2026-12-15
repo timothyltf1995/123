@@ -813,3 +813,329 @@
       hideAllScreens();
       document.getElementById('flip-level-badge').textContent = `${cfg.label}（${cfg.layoutText}）`;
       document.getElementById('flip-game-play').style.display = 'block';
+      startFlipTimer();
+      setupFlipQuestion();
+    }
+
+    function stopFlipTimer() {
+      if (flipTimerId) {
+        clearInterval(flipTimerId);
+        flipTimerId = null;
+      }
+    }
+
+    function startFlipTimer() {
+      stopFlipTimer();
+      flipTimerId = setInterval(() => {
+        flipSeconds++;
+        document.getElementById('flip-timer').textContent = formatDuration(flipSeconds);
+      }, 1000);
+    }
+
+    function formatDuration(sec) {
+      if (sec < 60) return `${sec} 秒`;
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m} 分 ${s} 秒`;
+    }
+
+    function setFlipBanner(text, type) {
+      const banner = document.getElementById('flip-banner');
+      banner.textContent = text;
+      banner.className = 'status-banner' + (type ? ` ${type}` : '');
+    }
+
+    function setupFlipQuestion() {
+      flipState = 'preview';
+      flipCards = [];
+      matchedPairs = 0;
+      flipLocked = false;
+
+      document.getElementById('flip-question-label').textContent = `第 ${flipQuestionIndex} / ${TOTAL_QUESTIONS_PER_LEVEL} 題`;
+      document.getElementById('flip-timer').textContent = formatDuration(flipSeconds);
+      document.getElementById('flip-moves').textContent = `${flipMoves} 次`;
+      document.getElementById('flip-start-btn').style.display = 'inline-block';
+      setFlipBanner(
+        `第 ${flipQuestionIndex} 題：請先記住所有點心的位置，準備好就按「開始」掣！`,
+        ''
+      );
+
+      const board = document.getElementById('flip-board');
+      board.innerHTML = '';
+
+      const chosenItems = shuffleArray(DIM_SUM_ITEMS).slice(0, selectedPairCount);
+      const deck = shuffleArray([...chosenItems, ...chosenItems]);
+
+      deck.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'card flipped';
+        card.dataset.index = idx;
+        card.dataset.id = item.id;
+
+        card.innerHTML = `
+          <div class="card-inner">
+            <div class="card-front">
+              <div class="card-front-text">點心</div>
+            </div>
+            <div class="card-back">
+              ${createDimSumImageHtml(item)}
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => handleFlipCardClick(card));
+        board.appendChild(card);
+      });
+    }
+
+    function startFlipGame() {
+      if (flipState !== 'preview') return;
+      flipState = 'playing';
+      document.getElementById('flip-start-btn').style.display = 'none';
+      setFlipBanner(`第 ${flipQuestionIndex} 題：請揀選兩張相同的點心牌！`, '');
+
+      document.querySelectorAll('#flip-board .card').forEach(card => {
+        card.classList.remove('flipped');
+      });
+    }
+
+    function handleFlipCardClick(card) {
+      if (flipState !== 'playing' || flipLocked) return;
+      if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+      card.classList.add('flipped');
+      flipCards.push(card);
+
+      if (flipCards.length === 2) {
+        flipMoves++;
+        document.getElementById('flip-moves').textContent = `${flipMoves} 次`;
+        checkFlipMatch();
+      }
+    }
+
+    function checkFlipMatch() {
+      const [c1, c2] = flipCards;
+      if (c1.dataset.id === c2.dataset.id) {
+        c1.classList.add('matched');
+        c2.classList.add('matched');
+        flipCards = [];
+        matchedPairs++;
+
+        if (matchedPairs === selectedPairCount) {
+          // 本題全部配對完成 -> 畫面中間彈出「答對了！」
+          flipState = 'round-done';
+          setFlipBanner('答對了！', 'success');
+          showCenterCorrectPopup('答對了！');
+
+          if (flipQuestionIndex >= TOTAL_QUESTIONS_PER_LEVEL) {
+            flipState = 'ended';
+            stopFlipTimer();
+            setTimeout(() => {
+              showModal(
+                '好叻呀你！',
+                `<p>${FLIP_LEVELS[currentFlipLevel].label}（共 ${TOTAL_QUESTIONS_PER_LEVEL} 題全部完成）</p>
+                 <p>總完成時間：${formatDuration(flipSeconds)}</p>
+                 <p>總翻牌次數：${flipMoves} 次</p>`
+              );
+            }, 900);
+          } else {
+            flipQuestionIndex++;
+            setTimeout(() => {
+              setupFlipQuestion();
+            }, 1250);
+          }
+        } else {
+          setFlipBanner(
+            `配對成功！仲要搵多 ${selectedPairCount - matchedPairs} 對。`,
+            'success'
+          );
+        }
+      } else {
+        flipLocked = true;
+        setFlipBanner('唔係同一款點心，記住佢哋嘅位置呀！', 'error');
+
+        setTimeout(() => {
+          c1.classList.remove('flipped');
+          c2.classList.remove('flipped');
+          flipCards = [];
+          flipLocked = false;
+          if (flipState === 'playing') {
+            setFlipBanner(`第 ${flipQuestionIndex} 題：請繼續揀選兩張相同的點心牌！`, '');
+          }
+        }, 3000);
+      }
+    }
+
+    // ==================== 遊戲二：點心記憶（每級 5 題） ====================
+    let currentMemoryLevel = 1;
+    let memoryPhase = 'memorize'; // 'memorize' | 'recall' | 'round-done'
+    let memoryQuestionIndex = 1; // 1 至 5
+    let targetMemoryItems = [];
+    let foundTargetIds = new Set();
+    let memoryInputLocked = false;
+
+    function enterMemoryGame(lv) {
+      currentMemoryLevel = lv;
+      memoryQuestionIndex = 1;
+      document.documentElement.style.setProperty('--mem-cols', MEMORY_LEVELS[lv].cols);
+      hideAllScreens();
+      document.getElementById('mem-level-label').textContent = `等級 ${lv}`;
+      document.getElementById('memory-game-play').style.display = 'block';
+      resetMemoryRound(true);
+    }
+
+    function setMemoryBanner(text, type) {
+      const banner = document.getElementById('mem-banner');
+      banner.textContent = text;
+      banner.className = 'status-banner' + (type ? ` ${type}` : '');
+    }
+
+    function updateMemoryStats() {
+      document.getElementById('mem-level-label').textContent = `等級 ${currentMemoryLevel}`;
+      document.getElementById('mem-question-label').textContent = `第 ${memoryQuestionIndex} / ${TOTAL_QUESTIONS_PER_LEVEL} 題`;
+    }
+
+    function resetMemoryRound(resetQuestions) {
+      if (resetQuestions) {
+        memoryQuestionIndex = 1;
+      }
+      memoryPhase = 'memorize';
+      foundTargetIds = new Set();
+      memoryInputLocked = false;
+      updateMemoryStats();
+
+      const cfg = MEMORY_LEVELS[currentMemoryLevel];
+      targetMemoryItems = shuffleArray(DIM_SUM_ITEMS).slice(0, cfg.memorizeCount);
+
+      document.getElementById('mem-start-btn').style.display = 'inline-block';
+      setMemoryBanner(
+        `等級 ${currentMemoryLevel}（第 ${memoryQuestionIndex} / ${TOTAL_QUESTIONS_PER_LEVEL} 題）：請記住置中顯示嘅 ${cfg.memorizeCount} 張點心圖片，準備好就按「開始」掣！`,
+        ''
+      );
+
+      const grid = document.getElementById('mem-grid');
+      grid.className = 'memory-grid';
+      grid.innerHTML = '';
+
+      targetMemoryItems.forEach(item => {
+        const tile = document.createElement('div');
+        tile.className = 'memory-tile preview-only';
+        tile.innerHTML = createDimSumImageHtml(item);
+        grid.appendChild(tile);
+      });
+    }
+
+    function startMemoryRecall() {
+      if (memoryPhase !== 'memorize') return;
+      memoryPhase = 'recall';
+      foundTargetIds = new Set();
+      memoryInputLocked = false;
+
+      document.getElementById('mem-start-btn').style.display = 'none';
+
+      const cfg = MEMORY_LEVELS[currentMemoryLevel];
+      const targetIds = new Set(targetMemoryItems.map(i => i.id));
+      const distractors = shuffleArray(
+        DIM_SUM_ITEMS.filter(i => !targetIds.has(i.id))
+      ).slice(0, cfg.optionCount - cfg.memorizeCount);
+
+      const options = shuffleArray([...targetMemoryItems, ...distractors]);
+
+      setMemoryBanner(
+        `第 ${memoryQuestionIndex} 題：請點出剛才記下嘅 ${cfg.memorizeCount} 張點心圖片！`,
+        ''
+      );
+
+      const grid = document.getElementById('mem-grid');
+      grid.className = 'memory-grid recall-mode';
+      grid.innerHTML = '';
+
+      options.forEach(item => {
+        const tile = document.createElement('div');
+        tile.className = 'memory-tile';
+        tile.dataset.id = item.id;
+        tile.innerHTML = createDimSumImageHtml(item);
+        tile.addEventListener('click', () => handleMemoryOptionClick(tile, item));
+        grid.appendChild(tile);
+      });
+    }
+
+    function handleMemoryOptionClick(tile, item) {
+      if (memoryPhase !== 'recall' || memoryInputLocked) return;
+      if (foundTargetIds.has(item.id)) return;
+
+      const isTarget = targetMemoryItems.some(t => t.id === item.id);
+
+      if (isTarget) {
+        foundTargetIds.add(item.id);
+        tile.classList.add('picked');
+
+        if (foundTargetIds.size === targetMemoryItems.length) {
+          // 本題全部目標點心已點出 -> 畫面中間彈出「答對了！」
+          memoryInputLocked = true;
+          memoryPhase = 'round-done';
+          setMemoryBanner('答對了！', 'success');
+          showCenterCorrectPopup('答對了！');
+
+          if (memoryQuestionIndex >= TOTAL_QUESTIONS_PER_LEVEL) {
+            setTimeout(() => {
+              showModal(
+                '好叻呀你！',
+                `<p>你已喺「等級 ${currentMemoryLevel}」完成全部 ${TOTAL_QUESTIONS_PER_LEVEL} 題！</p>`
+              );
+            }, 900);
+          } else {
+            memoryQuestionIndex++;
+            setTimeout(() => {
+              resetMemoryRound(false);
+            }, 1300);
+          }
+        } else {
+          setMemoryBanner(
+            `揀中一張！仲要搵多 ${targetMemoryItems.length - foundTargetIds.size} 張記下嘅點心。`,
+            'success'
+          );
+        }
+      } else {
+        memoryInputLocked = true;
+        tile.classList.add('wrong');
+        setMemoryBanner('再試一次', 'error');
+
+        setTimeout(() => {
+          tile.classList.remove('wrong');
+          memoryInputLocked = false;
+          if (memoryPhase === 'recall') {
+            setMemoryBanner('再試一次！請點出剛才記下嘅點心圖片。', '');
+          }
+        }, 1200);
+      }
+    }
+
+    // ==================== 結算彈窗 ====================
+    function showModal(title, statsHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-stats').innerHTML = statsHtml;
+      document.getElementById('result-modal').classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('result-modal').classList.remove('show');
+    }
+
+    function handleModalAgain() {
+      closeModal();
+      if (currentGame === 'flip') {
+        enterFlipGame(currentFlipLevel);
+      } else if (currentGame === 'memory') {
+        resetMemoryRound(true);
+      }
+    }
+
+    // 初始化先顯示首頁
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTileScale();
+      goHome();
+    });
+  </script>
+</body>
+</html>
